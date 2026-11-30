@@ -200,7 +200,7 @@ int main(void)
         files++; total += size;
         if (CheckSignal(SIGBREAKF_CTRL_C)) { say("*** Break\n"); goto done; }
     }
-    sprintf(line, "\nDone: %d files, %lu MB. Open the OpenLaraMain drawer and double-click\n\"OpenLara 4-3\" or \"OpenLara 16-9\".\n", files, (unsigned long)(total >> 20)); say(line);
+    sprintf(line, "\nDone: %d files, %lu MB. Open the OpenLaraV4 drawer and double-click\n\"OpenLara 4-3\" or \"OpenLara 16-9\".\n", files, (unsigned long)(total >> 20)); say(line);
     rc = 0;
 done:
     if (in) Close(in);

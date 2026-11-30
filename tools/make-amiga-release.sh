@@ -1,6 +1,6 @@
 #!/bin/bash
 # make-amiga-release.sh [OUT]: the downloadable OpenLara package for the Vampire V4 - no game data in it.
-# The user copies their own Tomb Raider CD image (.cue + image data) into the unpacked OpenLaraMain drawer
+# The user copies their own Tomb Raider CD image (.cue + image data) into the unpacked OpenLaraV4 drawer
 # and runs MakeGameData there (src/platform/amiga/installer/makegamedata.c).
 # Build the Amiga parts first: src/platform/amiga/build.sh hw, installer/build.sh.
 set -e
@@ -13,13 +13,13 @@ for f in $A/OpenLaraHW $A/launcher/OpenLaraLaunch $A/installer/MakeGameData $A/i
 done
 STAGE=$(mktemp -d)
 trap 'rm -rf "$STAGE"' EXIT
-D=$STAGE/OpenLaraMain
+D=$STAGE/OpenLaraV4
 mkdir -p "$D"
 cp $A/OpenLaraHW $A/installer/MakeGameData $A/installer/licences/Licence.txt $A/installer/licences/LGPL-2.1.txt "$D/"
 cp $A/launcher/OpenLaraLaunch "$D/OpenLara 4-3"
 cp $A/launcher/OpenLaraLaunch "$D/OpenLara 16-9"
 for n in "OpenLara 4-3" "OpenLara 16-9" MakeGameData; do cp $A/installer/icons/OpenLara.info "$D/$n.info"; done
-cp $A/installer/icons/Drawer.info "$STAGE/OpenLaraMain.info"
+cp $A/installer/icons/Drawer.info "$STAGE/OpenLaraV4.info"
 cat > "$D/ReadMe.txt" <<'EOF'
 OpenLara for the Apollo Vampire V4
 ==================================
@@ -39,7 +39,7 @@ or your original Tomb Raider PC CD, ripped as a .cue + .bin image.
 Installing
 ----------
 1. Unpack this archive somewhere with about 400 MB free (the game data is ~390 MB).
-2. Copy your CD image into the OpenLaraMain drawer: the .cue file and every file it names (a .bin, or
+2. Copy your CD image into the OpenLaraV4 drawer: the .cue file and every file it names (a .bin, or
    GOG's / Steam's image file, and any separate music track files).
 3. Double-click MakeGameData (or run it from the Shell). It writes DATA, FMV and the CD music
    (audio/1/track_NN.aiff) into the drawer. Afterwards the CD image can be deleted.
@@ -60,5 +60,5 @@ EOF
 mkdir -p "$OUT"
 ARC=$(realpath "$OUT")/OpenLaraV4.lha
 rm -f "$ARC"
-( cd "$STAGE" && "$LHA" ao5q "$ARC" OpenLaraMain OpenLaraMain.info )   # lh5, readable by every Amiga LhA
+( cd "$STAGE" && "$LHA" ao5q "$ARC" OpenLaraV4 OpenLaraV4.info )   # lh5, readable by every Amiga LhA
 ls -l "$ARC"

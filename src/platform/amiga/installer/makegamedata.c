@@ -1,6 +1,6 @@
 /* MakeGameData: builds OpenLara's game data on the Amiga from your own Tomb Raider (PC) CD image - the
    .cue sheet and its image data (a .bin, or GOG's GAME.GOG / Steam's GAME.DAT; music tracks inside it or
-   as separate WAV files). Run it in the OpenLaraMain drawer with the image beside it (or give the cue):
+   as separate WAV files). Run it in the OpenLaraV4 drawer with the image beside it (or give the cue):
        MakeGameData [CUE <file.cue>] [TO <drawer>]
    It writes DATA/ and FMV/ from the CD's data track (ISO 9660) and the CD music as audio/1/track_NN.aiff
    (22.05 kHz 16-bit stereo, as OpenLara plays it from RAM). Same steps as tools/make-v4-package.py. */

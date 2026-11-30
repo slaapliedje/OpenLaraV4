@@ -4,7 +4,7 @@
 It copies the game's DATA and FMV folders, turns the CD music into the 22 kHz 16-bit AIFF tracks the V4
 plays from RAM, adds OpenLara (OpenLaraHW, the 4:3 and 16:9 launchers, icons, a ReadMe) and writes:
 
-    OUT/OpenLaraMain/     the drawer, ready to copy over as it is
+    OUT/OpenLaraV4/       the drawer, ready to copy over as it is
     OUT/OpenLaraV4.lha    the same as an LHA archive (stored, readable by any LhA)
     OUT/OpenLaraV4.run    a self-extracting Amiga program: copy it to an SD card, run it on the Vampire
 
@@ -361,7 +361,7 @@ def file_crc16(path):
 
 
 def lha_header(method, size, mtime, crc, dirparts, fname):
-    ext = b''
+    ext = struct.pack('<H', 5) + b'\x00' + b'\x00\x00'   # header CRC-16 (type 0), filled in below at offset 27
     if fname is not None:
         n = fname.encode('latin1')
         ext += struct.pack('<H', len(n) + 3) + b'\x01' + n
@@ -378,7 +378,9 @@ def lha_header(method, size, mtime, crc, dirparts, fname):
     if total & 0xFF == 0:                    # a size ending in 00 would read as the archive's end
         h += b'\x00'
         total += 1
-    return struct.pack('<H', total) + h
+    h = struct.pack('<H', total) + h
+    hcrc = crc16(h)                          # over the whole header, with its own CRC field still 0
+    return h[:27] + struct.pack('<H', hcrc) + h[29:]
 
 
 def write_lha(root, top, dest):
@@ -506,7 +508,7 @@ def main():
     a = ap.parse_args()
 
     out = os.path.abspath(a.out)
-    drawer = os.path.join(out, 'OpenLaraMain')
+    drawer = os.path.join(out, 'OpenLaraV4')
     if os.path.exists(drawer):
         die('%s already exists: remove it or pick another --out' % drawer)
     os.makedirs(os.path.join(drawer, 'audio', '1'))
@@ -524,7 +526,7 @@ def main():
     add_openlara(drawer, a.bin)
     say('packing OpenLaraV4.lha')
     lha = os.path.join(out, 'OpenLaraV4.lha')
-    write_lha(out, 'OpenLaraMain', lha)
+    write_lha(out, 'OpenLaraV4', lha)
     run = os.path.join(out, 'OpenLaraV4.run')
     write_sfx(os.path.join(a.bin, 'installer', 'sfxstub'), lha, run)
     say('done in %d s:\n  %s\n  %s (%d MB)\n  %s (%d MB): copy it to an SD card and run it on the Vampire'

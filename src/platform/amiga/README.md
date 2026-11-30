@@ -30,7 +30,7 @@ Work in progress. Tested on a V4SA with core 12846 and CoffinOS r65, with the To
 image (`--cue`, your rip or the GOG / Steam release), a game folder with the music as files
 (`--cd DIR --audio DIR`), or a CD in a drive (`--drive /dev/sr0`, needs cdparanoia). It copies DATA and
 FMV, converts the CD music to 22 kHz AIFF, adds OpenLara, the launchers and icons, and writes the
-`OpenLaraMain` drawer, `OpenLaraV4.lha` and `OpenLaraV4.run`: a self-extracting Amiga program to put on
+`OpenLaraV4` drawer, `OpenLaraV4.lha` and `OpenLaraV4.run`: a self-extracting Amiga program to put on
 an SD card and run on the Vampire (from the Shell: `OpenLaraV4.run [DESTINATION]`). Build the Amiga
 parts first: `./build.sh hw` and `installer/build.sh`. The package holds your game's files: it is for
 your own use.
