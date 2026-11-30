@@ -8,14 +8,14 @@ cd "$(dirname "$0")/.."
 A=src/platform/amiga
 OUT=${1:-tools/dist}
 LHA=${LHA:-$(command -v lha-unix || echo "$HOME/dev/toolchains/amigaos-gcc16/bin/lha")}
-for f in $A/OpenLaraHW $A/launcher/OpenLaraLaunch $A/installer/MakeGameData $A/installer/icons/OpenLara.info $A/installer/icons/Drawer.info; do
+for f in $A/OpenLaraHW $A/launcher/OpenLaraLaunch $A/installer/MakeGameData $A/installer/icons/OpenLara.info $A/installer/icons/Drawer.info $A/installer/licences/Licence.txt $A/installer/licences/LGPL-2.1.txt; do
   [ -f "$f" ] || { echo "missing $f: build the Amiga parts first"; exit 1; }
 done
 STAGE=$(mktemp -d)
 trap 'rm -rf "$STAGE"' EXIT
 D=$STAGE/OpenLaraMain
 mkdir -p "$D"
-cp $A/OpenLaraHW $A/installer/MakeGameData "$D/"
+cp $A/OpenLaraHW $A/installer/MakeGameData $A/installer/licences/Licence.txt $A/installer/licences/LGPL-2.1.txt "$D/"
 cp $A/launcher/OpenLaraLaunch "$D/OpenLara 4-3"
 cp $A/launcher/OpenLaraLaunch "$D/OpenLara 16-9"
 for n in "OpenLara 4-3" "OpenLara 16-9" MakeGameData; do cp $A/installer/icons/OpenLara.info "$D/$n.info"; done
@@ -54,6 +54,7 @@ From the Shell: SetEnv OLRES 640x480 (any 16-bit screen mode of that size), then
 
 Source and more switches: https://github.com/slaapliedje/OpenLaraV4 (src/platform/amiga/README.md)
 OpenLara: https://github.com/XProger/OpenLara (BSD 2-clause licence).
+Licences: Licence.txt (OpenLara and the libraries in OpenLaraHW) and LGPL-2.1.txt.
 Tomb Raider is a trademark of its owners; OpenLara is not affiliated with them.
 EOF
 mkdir -p "$OUT"

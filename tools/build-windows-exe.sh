@@ -9,7 +9,7 @@ set -e
 cd "$(dirname "$0")"
 export WINEPREFIX=${WINEPREFIX:-$HOME/dev/toolchains/wine-pybuild} WINEDEBUG=-all
 A=../src/platform/amiga
-for f in $A/OpenLaraHW $A/launcher/OpenLaraLaunch $A/installer/sfxstub $A/installer/icons/OpenLara.info $A/installer/icons/Drawer.info; do
+for f in $A/OpenLaraHW $A/launcher/OpenLaraLaunch $A/installer/sfxstub $A/installer/icons/OpenLara.info $A/installer/icons/Drawer.info $A/installer/licences/Licence.txt $A/installer/licences/LGPL-2.1.txt; do
   [ -f "$f" ] || { echo "missing $f: build the Amiga parts first"; exit 1; }
 done
 rm -rf build dist
@@ -19,6 +19,8 @@ wine 'C:\Python312\python.exe' -m PyInstaller --onefile --console --name make-v4
   --add-data "$A/installer/sfxstub;amiga/installer" \
   --add-data "$A/installer/icons/OpenLara.info;amiga/installer/icons" \
   --add-data "$A/installer/icons/Drawer.info;amiga/installer/icons" \
+  --add-data "$A/installer/licences/Licence.txt;amiga/installer/licences" \
+  --add-data "$A/installer/licences/LGPL-2.1.txt;amiga/installer/licences" \
   make-v4-package.py
 rm -rf build make-v4-package.spec
 ls -l dist/make-v4-package.exe

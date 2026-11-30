@@ -436,6 +436,7 @@ More switches are listed in OpenLara's source: src/platform/amiga/README.md.
 
 This drawer holds your own Tomb Raider files (DATA, FMV, audio). They are for your own use only.
 OpenLara: https://github.com/XProger/OpenLara (BSD 2-clause), V4 port: https://github.com/slaapliedje/OpenLaraV4
+Licences: Licence.txt (OpenLara and the libraries in OpenLaraHW) and LGPL-2.1.txt.
 """
 
 
@@ -446,6 +447,8 @@ def add_openlara(out, bindir):
             die('%s is missing: build OpenLara first (src/platform/amiga/build.sh hw, launcher, installer)' % p)
         return p
     shutil.copy2(need('OpenLaraHW'), out)
+    for lic in ('Licence.txt', 'LGPL-2.1.txt'):
+        shutil.copy2(need(os.path.join('installer', 'licences', lic)), out)
     for name in ('OpenLara 4-3', 'OpenLara 16-9'):
         shutil.copy2(need(os.path.join('launcher', 'OpenLaraLaunch')), os.path.join(out, name))
         shutil.copy2(need(os.path.join('installer', 'icons', 'OpenLara.info')), os.path.join(out, name + '.info'))
