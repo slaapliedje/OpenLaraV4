@@ -434,6 +434,7 @@ Double-click "OpenLara 4-3" (640x480) or "OpenLara 16-9" (640x360, widescreen).
 F10 quits. Esc is the inventory; the V4's USB joypad works too.
 
 From the Shell: SetEnv OLRES 640x480 (any 16-bit screen mode of that size), then OpenLaraHW.
+ApolloOS: works too; under ApolloBoot keep the drawer off Programs: (ApolloOS must not write there).
 More switches are listed in OpenLara's source: src/platform/amiga/README.md.
 
 This drawer holds your own Tomb Raider files (DATA, FMV, audio). They are for your own use only.

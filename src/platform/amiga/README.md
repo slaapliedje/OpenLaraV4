@@ -65,8 +65,13 @@ From Workbench: `launcher/launch.c` (`m68k-amigaos-gcc -O2 -noixemul -s`) copied
 
 Environment variables (ENV: or local): `OLRES`, `OLDRAWDIST` (sectors, 8-45), `OLPERSPERR` (texture
 error bound in pixels), `OLNOARNE` (mix the effects in software), `OLNOSOUND`, `OLREVERB`,
-`OLAHIUNIT`, and A/B switches `OLZPROJ` (z/w depth), `OLNOZ`, `OLNOPERSP`, `OLNOCELLS`, `OLNONCULL`, `OLNOFACES`,
+`OLAHIUNIT` (without it the game takes the first AHI unit 0-3 that opens), and A/B switches `OLZPROJ` (z/w depth), `OLNOZ`, `OLNOPERSP`, `OLNOCELLS`, `OLNONCULL`, `OLNOFACES`,
 `OLNOALPHA`.
+
+ApolloOS (tested with Kickstart 51.51): the game runs there too. Its clock comes from timer.device,
+because lowlevel.library's `ElapsedTime()` returns 0 on ApolloOS, and its AHI settings leave units 0
+and 3 unopenable, so the game falls through to unit 1. Copy the drawer to a partition ApolloOS mounts
+read-write (not Programs: under ApolloBoot).
 
 Off-screen benchmark runs: `OpenLaraHW DATA/LEVEL2.PHD 60 RAM:out [script]` renders 60 frames
 without a screen and writes per-frame times to `RAM:out.txt`. The `tools/` scripts drive the V4 over

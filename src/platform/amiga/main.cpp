@@ -15,6 +15,8 @@
 #include <proto/intuition.h>
 #include <proto/graphics.h>
 #include <proto/lowlevel.h>
+#include <proto/timer.h>
+#include <devices/timer.h>
 #include <intuition/intuition.h>
 #include <intuition/intuitionbase.h>
 #include <exec/semaphores.h>
@@ -55,11 +57,24 @@ static int fakeTimeMS = -1; // scripted headless runs: virtual time, 30 fps step
 
 bool osNoVideo = false;
 
+// lowlevel ElapsedTime() returns 0 on ApolloOS: read timer.device's E-clock instead
+struct Device *TimerBase = NULL;
+static struct timerequest olTimeReq;
+static ULONG eclockHz = 0;
+static uint64 eclockStart = 0;
+static uint64 readEClock() { struct EClockVal e; ReadEClock(&e); return ((uint64)e.ev_hi << 32) | e.ev_lo; }
 int osGetTimeMS()
 {
     if (fakeTimeMS >= 0) return fakeTimeMS;
-    timeAcc += ElapsedTime(&eclock);
-    return (int)(((uint64)timeAcc * 1000) >> 16);
+    if (!eclockHz) {
+        if (!TimerBase) {
+            if (OpenDevice((STRPTR)TIMERNAME, UNIT_ECLOCK, (struct IORequest*)&olTimeReq, 0) != 0) return 0;
+            TimerBase = olTimeReq.tr_node.io_Device;
+        }
+        struct EClockVal e; eclockHz = ReadEClock(&e);
+        eclockStart = ((uint64)e.ev_hi << 32) | e.ev_lo;
+    }
+    return (int)((readEClock() - eclockStart) * 1000 / eclockHz);
 }
 
 // the sound task mixes in parallel with the game: the engine's locks are exec semaphores
@@ -105,6 +120,7 @@ static volatile bool sndRunning = false;
 static volatile ULONG sndMixTime = 0, sndMixCount = 0;   // Sound::fill time (EClock ticks) / calls, for the profile
 static volatile int  sndOpenError = 1;   // set by the sound task: 0 = AHI open, else OpenDevice's error
 static int sndUnit = OL_AHI_DEFAULT_UNIT; // ENV:OLAHIUNIT
+static bool sndUnitFixed = false;         // ENV:OLAHIUNIT given: that unit only, else the first of 0-3 that opens
 static void sndStop();
 static struct Task *sndMainTask = NULL;
 static BYTE sndDoneSig = -1;
@@ -124,9 +140,14 @@ static void sndTask()
         buf[0] = (Sound::Frame*)AllocVec(SND_FRAMES * sizeof(Sound::Frame), MEMF_PUBLIC | MEMF_CLEAR);
         buf[1] = (Sound::Frame*)AllocVec(SND_FRAMES * sizeof(Sound::Frame), MEMF_PUBLIC | MEMF_CLEAR);
         if (req[0] && req[1] && buf[0] && buf[1]) {
-            req[0]->ahir_Version = 4;
-            sndOpenError = OpenDevice((STRPTR)"ahi.device", sndUnit, (struct IORequest*)req[0], 0);
-            open = sndOpenError == 0;
+            // ApolloOS's AHI settings leave units 0 and 3 unopenable while 1 works: try the units in turn
+            int first = sndUnit, last = sndUnitFixed ? sndUnit : 3;
+            for (int u = first; u <= last && !open; u++) {
+                req[0]->ahir_Version = 4;
+                sndOpenError = OpenDevice((STRPTR)"ahi.device", u, (struct IORequest*)req[0], 0);
+                open = sndOpenError == 0;
+                if (open) sndUnit = u;
+            }
         }
     }
     if (!open && !sndOpenError) sndOpenError = -99;   // no memory / port
@@ -186,7 +207,8 @@ static bool sndStart()
         Delay(1);
     }
     if (!sndRunning) {
-        printf("sound: AHI unit %d did not open (error %d)\n", sndUnit, sndOpenError);
+        if (sndUnitFixed) printf("sound: AHI unit %d did not open (error %d)\n", sndUnit, sndOpenError);
+        else printf("sound: no AHI unit 0-3 opened (last error %d)\n", sndOpenError);
         sndStop();
         return false;
     }
@@ -567,7 +589,7 @@ __attribute__((noinline)) static int olMain()
     APTR oldWin = me->pr_WindowPtr;
     me->pr_WindowPtr = (APTR)-1;         // no "insert volume ENV:" requester where ENV: is missing
     bool noSound = GetVar((STRPTR)"OLNOSOUND", (STRPTR)envTmp, sizeof(envTmp), 0) >= 0;
-    if (GetVar((STRPTR)"OLAHIUNIT", (STRPTR)envTmp, sizeof(envTmp), 0) >= 0) sndUnit = atoi(envTmp);
+    if (GetVar((STRPTR)"OLAHIUNIT", (STRPTR)envTmp, sizeof(envTmp), 0) >= 0) { sndUnit = atoi(envTmp); sndUnitFixed = true; }
     // Reverb costs 15.6 ms of every 23.2 ms of sound on the 68080 (the mix alone 2.0 ms) - three
     // quarters of the machine: off unless ENV:OLREVERB is set, whatever the saved settings say.
     Core::settings.audio.reverb = GetVar((STRPTR)"OLREVERB", (STRPTR)envTmp, sizeof(envTmp), 0) >= 0;
